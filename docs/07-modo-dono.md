@@ -15,6 +15,13 @@ Os [arquivos trancados](03-configurar.md#arquivos-trancados) continuam trancados
 O F12 busca os mapas de código sozinho: com o passe de dono, esse pedido recebe um 404 simples, sem
 registro e sem aviso.
 
+## Acesso de desenvolvedor para muitos sites (operação do estúdio)
+
+Quem opera vários porteiros pode abrir o link de dono de todos de uma vez sem ver o segredo: o
+script `dono-dev.py` do `jpstudio-infra` (`scripts/anti-rea/`) calcula o código (mesma conta do
+`codigoDeDono`) lendo o segredo da hospedagem dentro do próprio processo e abre o link no navegador.
+É conveniência do estúdio, não faz parte do pacote do ANTI-REA.
+
 ## Cuidados
 
 - Trate o link como senha. Não mande em grupo nem em texto aberto.
