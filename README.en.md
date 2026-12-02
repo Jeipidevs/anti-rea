@@ -110,6 +110,7 @@ who reaches the gatekeeper port directly could pick their own IP with a header:
 - [x] Apps with login, PWA and service worker (v0.1.1)
 - [x] Self-scan (`anti-rea exame`, v0.2.0)
 - [x] Log panel (`/.anti-rea/painel` and `anti-rea painel`, v0.2.0)
+- [x] GEO/AEO/LLMO (`/llms.txt`, `/llms-full.txt`, AI search bots) and Google PageSpeed Insights support (v0.2.1)
 
 ## History and releases
 
@@ -118,13 +119,19 @@ through the browser, can we notice who is doing it and hand them nothing? Docs a
 then a plan, then the gatekeeper in small test-first steps. The guard was measured against the real
 REA ([numbers, Portuguese](docs/_medicoes/2026-11-guarda.md)) before any claim went into this README.
 
-**Current state.** The gatekeeper has run in production since the night of 2026-11-20, in front of
-more than 20 static sites and apps with login. Since v0.1.3 it ships in two forms: the
-[`@jeipidevs/anti-rea`](https://www.npmjs.com/package/@jeipidevs/anti-rea) package on npm and the
-`ghcr.io/jeipidevs/anti-rea` image on GHCR, both on the same version. The fixes in v0.1.1 and v0.1.2 came from that real
-use: the log showed where the gatekeeper got in the way, and each case became a test before it became
-a release. In the production log, what lands on the shadow page is datacenter bots, WordPress
-scanners and automated browsers; no regular visitor.
+**Current state and progress.** The gatekeeper was validated in production in front of more than 20
+static sites and apps with login (610 automated tests in v0.2.1). Since v0.1.3 it ships in two
+forms: the [`@jeipidevs/anti-rea`](https://www.npmjs.com/package/@jeipidevs/anti-rea) package on npm
+and the `ghcr.io/jeipidevs/anti-rea` image on GHCR, both on the same version. Fixes from v0.1.1 to
+v0.2.1 came from real-world traffic: the log showed where the gatekeeper got in the way, and each
+case became a test before becoming a release. In production logs, what lands on the shadow page is
+datacenter bots, WordPress scanners and automated browsers; no regular visitor.
+
+**When to use (and when to prioritize direct SEO).** The gatekeeper shines in front of web apps,
+SaaS products and front-ends that need reverse-engineering and F12 protection. For SEO/GEO-first
+landing pages where AI crawlers without standardized reverse DNS or unauthenticated audit tools
+need direct full-HTML access with zero interstitial check, consider disabling the gatekeeper or
+setting `firstVisit: false` depending on your goal.
 
 | Version | Date | What shipped |
 |---|---|---|

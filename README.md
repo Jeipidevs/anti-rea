@@ -299,6 +299,7 @@ Mais perguntas: [Perguntas frequentes](docs/perguntas-frequentes.md) · Termos d
 - [x] Apps com login, PWA e service worker (v0.1.1)
 - [x] Exame do próprio site (`anti-rea exame`, v0.2.0)
 - [x] Painel de registro (`/.anti-rea/painel` e `anti-rea painel`, v0.2.0)
+- [x] Suporte a GEO/AEO/LLMO (`/llms.txt`, `/llms-full.txt`, robôs de busca por IA) e Google PageSpeed Insights (v0.2.1)
 
 ## Trajeto e versões
 
@@ -308,13 +309,19 @@ ele? O projeto começou pela documentação e pela marca, virou plano, e o porte
 pequenos passos, cada um com teste antes do código. A guarda foi medida contra o REA de verdade
 ([os números](docs/_medicoes/2026-11-guarda.md)) antes de qualquer promessa entrar aqui.
 
-**Estado atual.** O porteiro roda em produção desde a noite de 20/11/2026, na frente de mais de 20
-sites estáticos e sistemas com login. Desde a v0.1.3 sai em dois formatos: o pacote
-[`@jeipidevs/anti-rea`](https://www.npmjs.com/package/@jeipidevs/anti-rea) no npm e a imagem
-`ghcr.io/jeipidevs/anti-rea` no GHCR, os dois com a mesma versão. As correções da v0.1.1 e da v0.1.2 vieram desse uso real: o
-registro mostrou onde o porteiro atrapalhava, e cada caso virou teste antes de virar versão. No
-registro de produção, quem cai na página sombra é robô de datacenter, scanner de WordPress e
-navegador automatizado; nenhum visitante comum.
+**Estado atual e avanços.** O porteiro foi validado em produção na frente de mais de 20 sites
+estáticos e sistemas com login (com 610 testes automatizados na v0.2.1). Desde a v0.1.3 sai em dois
+formatos: o pacote [`@jeipidevs/anti-rea`](https://www.npmjs.com/package/@jeipidevs/anti-rea) no npm
+e a imagem `ghcr.io/jeipidevs/anti-rea` no GHCR, os dois com a mesma versão. As correções de v0.1.1
+a v0.2.1 vieram desse uso real: o registro mostrou onde o porteiro atrapalhava, e cada caso virou
+teste antes de virar versão. Em produção, quem cai na página sombra é robô de datacenter, scanner
+de WordPress e navegador automatizado; nenhum visitante comum.
+
+**Quando usar (e quando priorizar SEO direto).** O porteiro é ideal para sistemas web, SaaS, áreas
+com lógica proprietária no front-end e páginas que precisam bloquear engenharia reversa e F12. Em
+landing pages focadas em SEO, GEO/AEO e velocidade máxima de rastreio (onde crawlers de IA sem DNS
+reverso padronizado ou testes externos sem passe precisam ler o HTML completo sem verificação
+intermediária), avalie desligar o porteiro ou usar `firstVisit: false` conforme o objetivo do site.
 
 | Versão | Data | O que entrou |
 |---|---|---|
