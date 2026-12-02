@@ -232,7 +232,7 @@ passe dele.
 Alguns arquivos o navegador e as integrações pedem sem cookie, e nenhum deles tem código de valor.
 Eles passam sem passe, sem verificação e sem registro, sem precisar entrar em `exempt`:
 
-- `/robots.txt`, `/sitemap.xml` e qualquer `/sitemap*.xml` na raiz (por exemplo `/sitemap-produtos.xml`)
+- `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/sitemap.xml` e qualquer `/sitemap*.xml` na raiz (por exemplo `/sitemap-produtos.xml`)
 - `/ads.txt` e `/app-ads.txt`
 - `/favicon.ico`, `/manifest.json` e qualquer arquivo terminado em `.webmanifest` (manifesto do PWA)
 - tudo sob `/.well-known/` (links de app, OAuth, `security.txt`)

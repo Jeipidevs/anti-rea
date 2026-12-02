@@ -357,11 +357,55 @@ describe("decidir: robôs declarados", () => {
     expect(c.robosPerguntados).toEqual([`Google-Site-Verification|${IP_GOOGLE}`, "Google-Site-Verification|203.0.113.9", "Google-Read-Aloud|203.0.113.9"]);
   });
 
+  it("Google-Extended e Applebot-Extended são conferidos como busca: confirmados passam, falsos vão à sombra", async () => {
+    const c = ctx();
+    expect(await decidir(pedido({ agente: "Mozilla/5.0 (compatible; Google-Extended)", ip: IP_GOOGLE }), c)).toEqual(repassar(false));
+    expect(await decidir(pedido({ agente: "Mozilla/5.0 (compatible; Google-Extended)", ip: "203.0.113.9" }), c)).toEqual(
+      sombra("robô falso: Google-Extended", "copia", 200),
+    );
+    expect(await decidir(pedido({ agente: "Mozilla/5.0 (compatible; Applebot-Extended/0.1)", ip: IP_GOOGLE }), c)).toEqual(repassar(false));
+    expect(await decidir(pedido({ agente: "Mozilla/5.0 (compatible; Applebot-Extended/0.1)", ip: "203.0.113.9" }), c)).toEqual(
+      sombra("robô falso: Applebot-Extended", "copia", 200),
+    );
+  });
+
+  it("Chrome-Lighthouse e Google-PageSpeed-Insights confirmados passam direto; fora do Google seguem como visitante, sem sombra", async () => {
+    const c = ctx();
+    const LIGHTHOUSE =
+      "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36 Chrome-Lighthouse";
+    const PSI = "Mozilla/5.0 (compatible; Google-PageSpeed-Insights)";
+    expect(await decidir(pedido({ agente: LIGHTHOUSE, ip: IP_GOOGLE }), c)).toEqual(repassar(false));
+    expect(await decidir(pedido({ agente: PSI, ip: IP_GOOGLE }), c)).toEqual(repassar(false));
+    // Fora dos domínios do Google: segue fluxo comum de visitante (verificar em HTML, 403 em arquivo), nunca sombra.
+    expect(await decidir(pedido({ agente: LIGHTHOUSE, ip: "203.0.113.9" }), c)).toEqual({ acao: "verificar" });
+    expect(await decidir(pedido({ agente: LIGHTHOUSE, caminho: "/app.js", accept: "*/*", ip: "203.0.113.9" }), c)).toEqual({
+      acao: "recusar",
+      status: 403,
+    });
+    expect(await decidir(pedido({ agente: PSI, ip: "203.0.113.9" }), c)).toEqual({ acao: "verificar" });
+  });
+
   it("WhatsApp/2.24 em / vai a verificar; imagem de prévia passa", async () => {
     const c = ctx();
     expect(await decidir(pedido({ agente: "WhatsApp/2.24", accept: "*/*" }), c)).toEqual({ acao: "verificar" });
     expect(await decidir(pedido({ agente: "WhatsApp/2.24", caminho: "/og.png", accept: "image/*" }), c)).toEqual(publico(false));
     expect(await decidir(pedido({ agente: "TelegramBot (like TwitterBot)", caminho: "/app.js", accept: "*/*" }), c)).toEqual({ acao: "verificar" });
+    expect(c.robosPerguntados).toEqual([]);
+  });
+
+  it("robôs de busca por IA sem DNS reverso (OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot) veem prévia em / e leem /llms.txt direto", async () => {
+    const c = ctx();
+    for (const agente of [
+      "OAI-SearchBot/1.0; +https://openai.com/searchbot",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +searchbot@anthropic.com)",
+    ]) {
+      expect(await decidir(pedido({ agente, caminho: "/", accept: "*/*" }), c), agente).toEqual({ acao: "verificar" });
+      expect(await decidir(pedido({ agente, caminho: "/llms.txt", accept: "*/*" }), c), agente).toEqual(publico(false));
+      expect(await decidir(pedido({ agente, caminho: "/llms-full.txt", accept: "*/*" }), c), agente).toEqual(publico(false));
+      expect(await decidir(pedido({ agente, caminho: "/og.png", accept: "image/*" }), c), agente).toEqual(publico(false));
+    }
     expect(c.robosPerguntados).toEqual([]);
   });
 });
@@ -582,6 +626,9 @@ describe("decidir: parâmetro de matriz na classificação", () => {
 describe("decidir: caminhos públicos padrão", () => {
   const PUBLICOS = [
     "/robots.txt",
+    "/llms.txt",
+    "/llms-full.txt",
+    "/llms.txt?v=1",
     "/sitemap.xml",
     "/sitemap-produtos.xml",
     "/sitemap_index.xml",
@@ -615,6 +662,7 @@ describe("decidir: caminhos públicos padrão", () => {
 
   it("o caminho trancado vale antes", async () => {
     expect(await decidir(pedido({ caminho: "/robots.txt.bak", accept: "*/*" }), ctx())).toEqual(sombra("arquivo de backup", "varredura", 404));
+    expect(await decidir(pedido({ caminho: "/llms.txt.bak", accept: "*/*" }), ctx())).toEqual(sombra("arquivo de backup", "varredura", 404));
     expect(await decidir(pedido({ caminho: "/.well-known/.git/config", accept: "*/*" }), ctx())).toEqual(sombra("arquivo sensível", "varredura", 404));
     expect(await decidir(pedido({ caminho: "/.well-known/app.js.map", accept: "*/*" }), ctx())).toEqual(sombra("mapa de código", "copia", 404));
   });
@@ -623,7 +671,7 @@ describe("decidir: caminhos públicos padrão", () => {
     for (const caminho of ["/.well-known/../app.js", "/.well-known/%2e%2e/app.js", "/.well-known/..;/app.js", "/.well-known\\..\\app.js"]) {
       expect(await decidir(pedido({ caminho, accept: "*/*" }), ctx()), caminho).toEqual({ acao: "recusar", status: 400 });
     }
-    for (const caminho of ["/blog/sitemap.xml", "/blog/robots.txt", "/.well-known", "/.well-knownx/a", "/manifest.json.js", "/x.webmanifest.js", "/sitemap.xml/app.js", "//robots.txt", "/.well-known%2fx", "/feed", "/feed/", "/rss.xml/app.js", "/x.rss.js", "/myrss.xml"]) {
+    for (const caminho of ["/blog/sitemap.xml", "/blog/robots.txt", "/blog/llms.txt", "/blog/llms-full.txt", "//llms.txt", "/llms-extra.txt", "/llms.txt/app.js", "/.well-known", "/.well-knownx/a", "/manifest.json.js", "/x.webmanifest.js", "/sitemap.xml/app.js", "//robots.txt", "/.well-known%2fx", "/feed", "/feed/", "/rss.xml/app.js", "/x.rss.js", "/myrss.xml"]) {
       expect(await decidir(pedido({ caminho, accept: "application/json" }), ctx()), caminho).toEqual({ acao: "recusar", status: 403 });
     }
   });

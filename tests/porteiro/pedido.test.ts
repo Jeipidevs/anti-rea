@@ -4,6 +4,7 @@ import {
   caminhoDoAlvo,
   caminhoLiteral,
   caminhoParaORegistro,
+  caminhoPublico,
   dominioDoHost,
   ehMidia,
   ehNavegacao,
@@ -184,5 +185,16 @@ describe("feitoPorScript", () => {
     expect(feitoPorScript("GET", undefined)).toBe(false);
     expect(feitoPorScript("head", "")).toBe(false);
     for (const metodo of ["POST", "put", "PATCH", "DELETE"]) expect(feitoPorScript(metodo, undefined), metodo).toBe(true);
+  });
+});
+
+describe("caminhoPublico", () => {
+  it("aceita /llms.txt e /llms-full.txt na raiz, com ou sem query, e recusa fora da raiz ou variações", () => {
+    for (const c of ["/llms.txt", "/llms-full.txt", "/llms.txt?v=1", "/llms-full.txt?v=1"]) {
+      expect(caminhoPublico(c), c).toBe(true);
+    }
+    for (const c of ["/blog/llms.txt", "/blog/llms-full.txt", "//llms.txt", "/llms-extra.txt", "/llms.txt.bak", "/llms.txt/app.js", "/LLMS.txt"]) {
+      expect(caminhoPublico(c), c).toBe(false);
+    }
   });
 });

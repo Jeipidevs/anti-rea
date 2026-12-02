@@ -16,10 +16,10 @@ na sombra.
 
 | Robô | Como o ANTI-REA confere |
 |---|---|
-| Google (Googlebot, Google-InspectionTool, AdsBot, Mediapartners, Storebot-Google do Shopping, GoogleOther) | DNS reverso termina em `.googlebot.com` ou `.google.com`, e esse nome aponta de volta para o mesmo IP |
-| Google a pedido (Google-Site-Verification do Search Console, Google-Read-Aloud da leitura em voz alta) | O mesmo do Google; quando não confirma, segue como visitante comum, sem sombra |
+| Google (Googlebot, Google-InspectionTool, AdsBot, Mediapartners, Storebot-Google do Shopping, GoogleOther, Google-Extended) | DNS reverso termina em `.googlebot.com` ou `.google.com`, e esse nome aponta de volta para o mesmo IP |
+| Google a pedido (Google-Site-Verification do Search Console, Google-Read-Aloud da leitura em voz alta, Chrome-Lighthouse e Google-PageSpeed-Insights do PageSpeed Insights) | O mesmo do Google; quando não confirma, segue como visitante comum, sem sombra |
 | Bing | O mesmo, com `.search.msn.com` |
-| Apple | O mesmo, com `.applebot.apple.com` |
+| Apple (Applebot, Applebot-Extended) | O mesmo, com `.applebot.apple.com` |
 | Meta (facebookexternalhit, meta-externalagent, meta-externalads, meta-webindexer, Facebot) | O IP está nas faixas que a Meta anuncia (AS32934) |
 
 O sufixo `.googleusercontent.com` não vale: ele é de qualquer máquina alugada no Google Cloud, e
@@ -38,13 +38,17 @@ sobe, fica guardada por 24 horas e é renovada em segundo plano.
 
 ## Prévias e DuckDuckGo
 
-WhatsApp, Telegram, Slack, LinkedIn, X (Twitter), Discord, Skype, Pinterest, Mattermost, Zulip e o
-DuckDuckBot não têm como ser conferidos: a prévia do WhatsApp sai do celular de quem manda o link, e
-o DuckDuckGo não publica um nome de DNS reverso. Esses recebem a tela de verificação, que já leva o título, a
-descrição e a imagem do seu site. Nunca a sombra, e do site só as imagens. Para montar a prévia, o
-porteiro busca a página no site e espera até 5 s por ela quando o pedido vem de um desses robôs.
+WhatsApp, Telegram, Slack, LinkedIn, X (Twitter), Discord, Skype, Pinterest, Mattermost, Zulip, o
+DuckDuckBot e os robôs de busca por IA (`OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot` e
+`Claude-SearchBot`) não têm como ser conferidos: a prévia do WhatsApp sai do celular de quem manda o
+link, e o DuckDuckGo e os buscadores por IA não publicam um sufixo de DNS reverso padronizado. Esses
+recebem a tela de verificação, que já leva o título, a descrição e a imagem do seu site. Nunca a
+sombra, e do site só as imagens (além dos caminhos públicos padrão como `/llms.txt` e
+`/llms-full.txt`). Para montar a prévia, o porteiro busca a página no site e espera até 5 s por ela
+quando o pedido vem de um desses robôs.
 
-Com isso o DuckDuckGo indexa só a prévia da página.
+Com isso o DuckDuckGo e os buscadores por IA sem DNS reverso leem a prévia da página e o `/llms.txt`
+sem abrir brecha para copiadores que falsifiquem o nome do robô.
 
 ## Quando não dá para conferir
 

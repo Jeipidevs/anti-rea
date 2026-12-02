@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ferramentaConhecida } from "../../src/deteccao/servidor/ferramentas.js";
 import { verificarPorDns, type Resolvedor } from "../../src/robos/dns.js";
 import { FaixasMeta } from "../../src/robos/faixas-meta.js";
 import { confirmarRobo, roboDeclarado } from "../../src/robos/robos.js";
@@ -114,6 +115,75 @@ describe("roboDeclarado: Google além do Googlebot", () => {
     expect(await confirmarRobo(storebot, "66.249.66.1", { dns: rastreador, meta, agora: 0 })).toBe("sim");
     expect(await confirmarRobo(verificador, "66.249.90.77", { dns: aPedido, meta, agora: 0 })).toBe("sim");
     expect(await confirmarRobo(verificador, "34.1.2.3", { dns: vm, meta, agora: 0 })).toBe("nao");
+  });
+});
+
+describe("roboDeclarado: GEO/AEO e PageSpeed Insights", () => {
+  it("Google-Extended e Applebot-Extended são busca com DNS oficial; Applebot-Extended não perde o nome para Applebot", async () => {
+    const { meta } = faixasFalsas([]);
+    const googleExt = roboDeclarado("Mozilla/5.0 (compatible; Google-Extended)");
+    const appleExt = roboDeclarado("Mozilla/5.0 (compatible; Applebot-Extended/0.1; +http://www.apple.com/go/applebot)");
+    expect(googleExt).toEqual({ nome: "Google-Extended", classe: "busca" });
+    expect(appleExt).toEqual({ nome: "Applebot-Extended", classe: "busca" });
+    expect(roboDeclarado("Mozilla/5.0 (compatible; Applebot/0.1)")).toEqual({ nome: "Applebot", classe: "busca" });
+
+    const dnsApple: Resolvedor = {
+      reverso: async () => ["17-58-101-179.applebot.apple.com"],
+      direto: async () => ["17.58.101.179"],
+    };
+    expect(await confirmarRobo(googleExt!, "66.249.66.1", { dns: dnsGoogle, meta, agora: 0 })).toBe("sim");
+    expect(await confirmarRobo(googleExt!, "203.0.113.9", { dns: dnsGoogle, meta, agora: 0 })).toBe("nao");
+    expect(await confirmarRobo(appleExt!, "17.58.101.179", { dns: dnsApple, meta, agora: 0 })).toBe("sim");
+    expect(await confirmarRobo(appleExt!, "203.0.113.9", { dns: dnsApple, meta, agora: 0 })).toBe("nao");
+  });
+
+  it("Chrome-Lighthouse e Google-PageSpeed-Insights são aPedido conferidos pelos sufixos do Google", async () => {
+    const { meta } = faixasFalsas([]);
+    const lh = roboDeclarado(
+      "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36 Chrome-Lighthouse",
+    );
+    const psi = roboDeclarado("Mozilla/5.0 (compatible; Google-PageSpeed-Insights)");
+    expect(lh).toEqual({ nome: "Chrome-Lighthouse", classe: "aPedido" });
+    expect(psi).toEqual({ nome: "Google-PageSpeed-Insights", classe: "aPedido" });
+
+    const proxyGoogle: Resolvedor = {
+      reverso: async () => ["google-proxy-66-249-90-77.google.com"],
+      direto: async () => ["66.249.90.77"],
+    };
+    expect(await confirmarRobo(lh!, "66.249.90.77", { dns: proxyGoogle, meta, agora: 0 })).toBe("sim");
+    expect(await confirmarRobo(psi!, "66.249.90.77", { dns: proxyGoogle, meta, agora: 0 })).toBe("sim");
+    expect(await confirmarRobo(lh!, "203.0.113.9", { dns: dnsGoogle, meta, agora: 0 })).toBe("nao");
+  });
+
+  it("robôs de busca por IA sem DNS reverso são previa (sem DNS) e nenhum robô de IA cai em ferramentas.ts", async () => {
+    let consultas = 0;
+    const r: Resolvedor = {
+      reverso: async () => {
+        consultas++;
+        return ["x.googlebot.com"];
+      },
+      direto: async () => ["66.249.66.1"],
+    };
+    const { meta, chamadas } = faixasFalsas(["0.0.0.0/0"]);
+    const casos: Array<[string, string]> = [
+      ["OAI-SearchBot/1.0; +https://openai.com/searchbot", "OAI-SearchBot"],
+      ["ChatGPT-User/1.0; +https://openai.com/bot", "ChatGPT-User"],
+      ["PerplexityBot/1.0; +https://perplexity.ai/perplexitybot", "PerplexityBot"],
+      ["Claude-SearchBot/1.0; +searchbot@anthropic.com", "Claude-SearchBot"],
+    ];
+    for (const [agente, nome] of casos) {
+      const robo = roboDeclarado(agente);
+      expect(robo, agente).toEqual({ nome, classe: "previa" });
+      expect(await confirmarRobo(robo!, "66.249.66.1", { dns: r, meta, agora: 0 })).toBe("nao");
+      expect(ferramentaConhecida(agente), agente).toBeNull();
+    }
+    expect(consultas).toBe(0);
+    expect(chamadas()).toBe(0);
+    // Rastreadores de treino ficam fora da tabela de prévia e fora de ferramentas.ts.
+    for (const agente of ["GPTBot/1.0; +https://openai.com/gptbot", "ClaudeBot/1.0; +claudebot@anthropic.com"]) {
+      expect(roboDeclarado(agente), agente).toBeNull();
+      expect(ferramentaConhecida(agente), agente).toBeNull();
+    }
   });
 });
 

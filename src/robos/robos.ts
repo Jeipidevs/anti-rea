@@ -26,19 +26,37 @@ const TABELA: Linha[] = [
   {
     classe: "busca",
     // Storebot-Google confere os produtos do Google Shopping; GoogleOther (e -Image, -Video) é o
-    // rastreador genérico do Google. Os dois saem de crawl-*.googlebot.com, como o Googlebot.
-    nomes: ["Googlebot", "Google-InspectionTool", "AdsBot-Google", "Mediapartners-Google", "Storebot-Google", "GoogleOther"],
+    // rastreador genérico do Google; Google-Extended coleta conteúdo para os modelos e recursos de IA
+    // do Google. Todos saem dos sufixos oficiais do Google (.googlebot.com / .google.com).
+    nomes: [
+      "Googlebot",
+      "Google-InspectionTool",
+      "AdsBot-Google",
+      "Mediapartners-Google",
+      "Storebot-Google",
+      "GoogleOther",
+      "Google-Extended",
+    ],
     sufixos: SUFIXOS_GOOGLE,
   },
   // A pedido de alguém: a doc do Google diz que esses saem de google-proxy-*.google.com ou de
-  // *.gae.googleusercontent.com, e o segundo não dá para conferir. Por isso o não confirmado não vai
-  // à sombra: segue como visitante comum.
-  { classe: "aPedido", nomes: ["Google-Site-Verification", "Google-Read-Aloud"], sufixos: SUFIXOS_GOOGLE },
+  // *.gae.googleusercontent.com (ou infraestrutura de teste como o PageSpeed Insights), e o segundo
+  // não dá para conferir por DNS reverso. Por isso o confirmado passa direto e o não confirmado não
+  // vai à sombra: segue como visitante comum (sem abrir brecha para falsificação).
+  {
+    classe: "aPedido",
+    nomes: ["Google-Site-Verification", "Google-Read-Aloud", "Chrome-Lighthouse", "Google-PageSpeed-Insights"],
+    sufixos: SUFIXOS_GOOGLE,
+  },
   { classe: "busca", nomes: ["bingbot", "AdIdxBot"], sufixos: [".search.msn.com"] },
-  { classe: "busca", nomes: ["Applebot"], sufixos: [".applebot.apple.com"] },
+  // Applebot-Extended vem antes de Applebot para o nome canônico não casar só "Applebot".
+  { classe: "busca", nomes: ["Applebot-Extended", "Applebot"], sufixos: [".applebot.apple.com"] },
   // Prévia de link não se confirma: a do WhatsApp sai do celular de quem manda.
-  // DuckDuckBot fica aqui: o DuckDuckGo não publica sufixo de DNS reverso, então recebe a tela
-  // de verificação com a prévia (nunca a sombra), como as prévias.
+  // DuckDuckBot e os robôs de busca por IA (OpenAI, Perplexity, Anthropic) ficam aqui pelo mesmo
+  // motivo: não publicam sufixo de DNS reverso padronizado como o Google, e aceitá-los só pelo nome
+  // abriria brecha para qualquer copiador. Recebem a tela de verificação com os metadados da página
+  // (nunca a sombra) e leem /llms.txt e /llms-full.txt como caminhos públicos padrão.
+  // Rastreadores de treino (GPTBot, ClaudeBot) ficam de fora desta lista e fora de ferramentas.ts.
   {
     classe: "previa",
     nomes: [
@@ -53,6 +71,10 @@ const TABELA: Linha[] = [
       "Mattermost-Bot",
       "ZulipURLPreview",
       "DuckDuckBot",
+      "OAI-SearchBot",
+      "ChatGPT-User",
+      "PerplexityBot",
+      "Claude-SearchBot",
     ],
   },
   // meta-webindexer: o indexador da Meta abre a página num Chrome sem tela; sem estar aqui, caía na

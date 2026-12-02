@@ -4,7 +4,7 @@
 
 <br>
 
-[![Versão 0.2.0](https://img.shields.io/badge/vers%C3%A3o-0.2.0-FFC24B?style=for-the-badge)](#trajeto-e-versões)
+[![Versão 0.2.1](https://img.shields.io/badge/vers%C3%A3o-0.2.1-FFC24B?style=for-the-badge)](#trajeto-e-versões)
 [![npm](https://img.shields.io/npm/v/@jeipidevs/anti-rea?style=for-the-badge&logo=npm&color=CB3837&label=npm)](https://www.npmjs.com/package/@jeipidevs/anti-rea)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-7C6CFF?style=for-the-badge)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](#)
@@ -18,7 +18,7 @@
 <br>
 
 > [!NOTE]
-> **Versão 0.2.0: o porteiro roda em produção e está no npm. Agora com o exame do próprio site e o painel de registro.**
+> **Versão 0.2.1: o porteiro roda em produção e está no npm, com suporte seguro a GEO/AEO (`/llms.txt`, `/llms-full.txt`, robôs de busca por IA) e Google PageSpeed Insights.**
 > Veja o [trajeto e as versões](#trajeto-e-versões) e o [roteiro](#roteiro). Nada aqui promete o que ainda não roda.
 
 ## Em uma frase
@@ -147,14 +147,14 @@ pacote que já existe. Instalado, o comando continua sendo `anti-rea`.
 8080: o HTTPS fica com quem está na frente dele (o nginx da máquina, o Traefik do painel ou a
 Cloudflare), como explica [Instalar](docs/02-instalar.md#último-passo-apontar-o-domínio-para-o-porteiro).
 
-Prefere Docker? Use a imagem publicada neste `docker-compose.yml`. A versão fica fixa (`:v0.2.0`): o
+Prefere Docker? Use a imagem publicada neste `docker-compose.yml`. A versão fica fixa (`:v0.2.1`): o
 porteiro só muda quando você trocar a tag. No `upstream` da configuração, use o endereço do site visto
 de dentro do contêiner, não `localhost`.
 
 ```yaml
 services:
   anti-rea:
-    image: ghcr.io/jeipidevs/anti-rea:v0.2.0
+    image: ghcr.io/jeipidevs/anti-rea:v0.2.1
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"
@@ -318,6 +318,7 @@ navegador automatizado; nenhum visitante comum.
 
 | Versão | Data | O que entrou |
 |---|---|---|
+| [v0.2.1](https://github.com/Jeipidevs/anti-rea/releases/tag/v0.2.1) | 02/12/2026 | **GEO/AEO/LLMO e Google PageSpeed Insights:** `/llms.txt` e `/llms-full.txt` na raiz passam como caminhos públicos padrão (junto com `robots.txt` e sitemaps). `Google-Extended` e `Applebot-Extended` confirmados pelo DNS oficial de Google e Apple. `Chrome-Lighthouse` e `Google-PageSpeed-Insights` como robôs a pedido do Google (confirmados pelo DNS passam direto; fora dos domínios do Google seguem o fluxo comum de visitante, sem brecha). Robôs de busca por IA sem DNS reverso padronizado (`OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot` e `Claude-SearchBot`) recebem a tela de verificação com metadados (nunca a sombra). |
 | [v0.2.0](https://github.com/Jeipidevs/anti-rea/releases/tag/v0.2.0) | 22/11/2026 | **Exame do próprio site:** `npx @jeipidevs/anti-rea exame https://seusite.com.br` procura mapas de código, arquivos sensíveis (conferidos pelo conteúdo, sem falso positivo em página única), API que responde sem login e chave secreta no código, com relatório em HTML. Só GET, HEAD e OPTIONS, só no site provado por `/.well-known/anti-rea.txt`; com o porteiro na frente, examina por trás dele com o link de dono, sem gerar aviso. **Painel de registro** em `/.anti-rea/painel`, só com o passe de dono, e `anti-rea painel` para gravar em arquivo. O porteiro é o mesmo da v0.1.3. |
 | [v0.1.3](https://github.com/Jeipidevs/anti-rea/releases/tag/v0.1.3) | 21/11/2026 | **Primeira versão no npm:** `npx @jeipidevs/anti-rea init` e `npx @jeipidevs/anti-rea start`, sem clonar nem compilar. O porteiro é o mesmo da v0.1.2. O pacote leva só o necessário (o código compilado, o exemplo de configuração e os READMEs) e é compilado do zero antes de empacotar. |
 | [v0.1.2](https://github.com/Jeipidevs/anti-rea/releases/tag/v0.1.2) | 21/11/2026 | **Vídeo e áudio como mídia pública** (mp4, webm, mov, mp3, m4a, ogg, wav, flac e outros): sem passe, o link direto de um vídeo levava 403 e não tocava. **`meta-webindexer` na lista da Meta**, conferido pelas faixas AS32934: o indexador da Meta abre a página num Chrome sem tela e caía na página sombra. 559 testes. |

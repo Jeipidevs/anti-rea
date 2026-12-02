@@ -4,7 +4,7 @@
 
 <br>
 
-[![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-FFC24B?style=for-the-badge)](#history-and-releases)
+[![Version 0.2.1](https://img.shields.io/badge/version-0.2.1-FFC24B?style=for-the-badge)](#history-and-releases)
 [![npm](https://img.shields.io/npm/v/@jeipidevs/anti-rea?style=for-the-badge&logo=npm&color=CB3837&label=npm)](https://www.npmjs.com/package/@jeipidevs/anti-rea)
 [![MIT License](https://img.shields.io/badge/license-MIT-7C6CFF?style=for-the-badge)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](#)
@@ -15,7 +15,7 @@
 </div>
 
 > [!NOTE]
-> **Version 0.2.0: the gatekeeper runs in production and is on npm. Now with the self-scan and the log panel.**
+> **Version 0.2.1: the gatekeeper runs in production and is on npm, with safe support for GEO/AEO (`/llms.txt`, `/llms-full.txt`, AI search bots) and Google PageSpeed Insights.**
 > Check the [roadmap](#roadmap) for what already runs. Nothing here promises what does not run yet.
 
 ## In one sentence
@@ -79,7 +79,7 @@ Then point your domain to the gatekeeper instead of the site. The gatekeeper spe
 port 8080: HTTPS comes from what sits in front of it (nginx on the machine, the panel's Traefik or
 Cloudflare).
 
-Prefer Docker? Use `image: ghcr.io/jeipidevs/anti-rea:v0.2.0` in the `docker-compose.yml` shown in
+Prefer Docker? Use `image: ghcr.io/jeipidevs/anti-rea:v0.2.1` in the `docker-compose.yml` shown in
 the [Portuguese README](README.md#instalar-em-3-passos). The pinned tag keeps the gatekeeper on that
 version until you change it.
 
@@ -128,6 +128,7 @@ scanners and automated browsers; no regular visitor.
 
 | Version | Date | What shipped |
 |---|---|---|
+| [v0.2.1](https://github.com/Jeipidevs/anti-rea/releases/tag/v0.2.1) | 2026-12-02 | **GEO/AEO/LLMO and Google PageSpeed Insights:** `/llms.txt` and `/llms-full.txt` at the root are now default public paths (alongside `robots.txt` and sitemaps). `Google-Extended` and `Applebot-Extended` verified by Google and Apple reverse DNS. `Chrome-Lighthouse` and `Google-PageSpeed-Insights` added as Google user-triggered fetchers (verified Google IPs pass directly; unverified IPs follow regular visitor flow without opening a bypass). AI search bots without standardized reverse DNS (`OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot` and `Claude-SearchBot`) receive the verification page with metadata preview (never the shadow page). |
 | [v0.2.0](https://github.com/Jeipidevs/anti-rea/releases/tag/v0.2.0) | 2026-11-22 | **Self-scan:** `npx @jeipidevs/anti-rea exame https://yoursite.com` looks for source maps, sensitive files (checked by content, no false positive on single-page apps), APIs that answer without login and secret keys in the code, with an HTML report. GET, HEAD and OPTIONS only, only on a site proven by `/.well-known/anti-rea.txt`; with the gatekeeper in front, it scans behind it using the owner link, without raising alerts. **Log panel** at `/.anti-rea/painel`, owner pass only, and `anti-rea painel` to write it to a file. Same gatekeeper as v0.1.3. |
 | [v0.1.3](https://github.com/Jeipidevs/anti-rea/releases/tag/v0.1.3) | 2026-11-21 | **First npm release:** `npx @jeipidevs/anti-rea init` and `npx @jeipidevs/anti-rea start`, no clone or build. Same gatekeeper as v0.1.2. The package ships only what it needs (compiled code, the example config and the READMEs) and is built from scratch before packing. |
 | [v0.1.2](https://github.com/Jeipidevs/anti-rea/releases/tag/v0.1.2) | 2026-11-21 | **Video and audio as public media** (mp4, webm, mov, mp3, m4a, ogg, wav, flac and more): without a pass, a direct video link got a 403 and would not play. **`meta-webindexer` on the Meta list**, verified against the AS32934 ranges: Meta's indexer opens pages in headless Chrome and was landing on the shadow page. 559 tests. |

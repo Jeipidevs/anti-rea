@@ -8,8 +8,8 @@ Escrita para quem nunca mexeu com segurança. Uma ideia por página, com imagem 
 </div>
 
 > [!NOTE]
-> Versão 0.2.0: o porteiro roda em produção e está no npm, agora com o exame do próprio site e o painel de
-> registro. O [roteiro](../README.md#roteiro) mostra o que já roda.
+> Versão 0.2.1: o porteiro roda em produção e está no npm, com o exame do próprio site, o painel de
+> registro e suporte seguro a GEO/AEO e Google PageSpeed Insights. O [roteiro](../README.md#roteiro) mostra o que já roda.
 
 ## Comece por aqui
 
